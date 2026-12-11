@@ -4,4 +4,5 @@ __pycache__/
 .env
 *.sqlite3
 data/
-reports/zap/*.html
+reports/zap/zap-before.html
+reports/zap/zap.yaml

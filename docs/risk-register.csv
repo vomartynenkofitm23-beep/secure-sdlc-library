@@ -1,8 +1,8 @@
 Risk ID,Threat,Location,Likelihood,Impact,Severity,Requirement,Owner,Status,Notes
-R1,SQL injection,/books (q),High,High,Critical,INP-1,Dev,Open,рядок SQL збирається конкатенацією
-R2,Reflected XSS,/feedback (text),High,Medium,High,OUT-1 CONF-2,Dev,Open,f-рядок повертає введення як HTML
-R3,Plaintext passwords,readers.password,Medium,High,High,STOR-1,Dev,Open,порівняння паролів у відкритому вигляді
-R4,Weak secret key,app.secret_key,Medium,High,High,CONF-1,DevOps,Open,значення за замовчуванням у коді
-R5,Debug mode and missing headers,app.run / відповіді,Medium,Medium,Medium,CONF-2,DevOps,Open,debug=True і без CSP
-R6,Brute force on login,/login,Medium,Medium,Medium,AUTH-2,Dev,Open,немає обмеження спроб
-R7,Vulnerable dependencies,requirements.txt,Low,Medium,Low,CI-1,DevOps,Open,перевіряє pip-audit
+R1,SQL injection,/books (q),High,High,Critical,INP-1,Dev,Closed,Issue #1 / PR #6 параметризований запит
+R2,Reflected XSS,/feedback (text),High,Medium,High,OUT-1 CONF-2,Dev,Closed,Issue #2 / PR #7 шаблон з автоекрануванням
+R3,Plaintext passwords,readers.password,Medium,High,High,STOR-1,Dev,Closed,Issue #3 / PR #8 хеш scrypt
+R4,Weak secret key,app.secret_key,Medium,High,High,CONF-1,DevOps,Closed,Issue #3 / PR #8 ключ лише з оточення
+R5,Debug mode and missing headers,app.run / відповіді,Medium,Medium,Medium,CONF-2,DevOps,Closed,Issue #4 / PR #9 заголовки і debug з оточення
+R6,Brute force and CSRF on login,/login,Medium,Medium,Medium,AUTH-2 CONF-2,Dev,Closed,Issue #11 / PR #12 CSRF-токен і ліміт 5 спроб за 10 хв
+R7,Vulnerable dependencies,requirements.txt,Medium,Medium,Medium,CI-1,DevOps,Closed,Issue #5 / PR #10 flask 3.1.3 (PYSEC-2026-2151)
