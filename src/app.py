@@ -33,9 +33,8 @@ def books():
 
 @app.route("/feedback")
 def feedback():
-    # R2: відгук повертається як HTML без екранування
-    text = request.args.get("text", "")
-    return f"<h1>Дякуємо за відгук</h1><p>Ви написали: {text}</p>"
+    text = request.args.get("text", "")[:500]
+    return render_template("feedback.html", text=text)
 
 
 @app.route("/login", methods=["GET", "POST"])
