@@ -29,3 +29,7 @@
 - R3 підтверджено аналізом `db.py` і `/login`.
 - R5: Bandit B201 (High), Semgrep debug-enabled; ZAP - відсутні CSP, X-Frame-Options, X-Content-Type-Options, версія Werkzeug у `Server`.
 - R7: pip-audit - flask 3.0.3 має вразливість PYSEC-2026-2151, виправлено у 3.1.3.
+
+## Стан після виправлень
+Усі ризики R1-R7 закрито (див. `docs/risk-register.csv`, `docs/audit-report.md`). Повторні SAST і DAST
+знахідок рівня Low і вище не містять.
