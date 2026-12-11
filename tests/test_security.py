@@ -15,3 +15,20 @@ def test_feedback_escapes_html(client):
     body = r.get_data(as_text=True)
     assert "<script>alert(1)</script>" not in body
     assert "&lt;script&gt;" in body
+
+
+def test_passwords_are_hashed(client, tmp_path):
+    import sqlite3
+    import os
+    conn = sqlite3.connect(os.environ["DB_PATH"])
+    stored = [r[0] for r in conn.execute("SELECT password_hash FROM readers")]
+    assert all(h.startswith("scrypt:") for h in stored)
+    assert "koval2024" not in stored
+
+
+def test_login_with_hash(client):
+    assert client.post("/login", data={"card": "LB-1001", "password": "wrong"}).status_code == 401
+    r = client.post("/login", data={"card": "LB-1001", "password": "koval2024"})
+    assert r.status_code == 302 and r.headers["Location"].endswith("/account")
+    assert "Кобзар" not in client.get("/account").get_data(as_text=True)
+    assert "Тигролови" in client.get("/account").get_data(as_text=True)

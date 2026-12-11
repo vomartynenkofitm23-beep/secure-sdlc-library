@@ -1,11 +1,18 @@
 """Бібліотечний каталог - навчальний застосунок з навмисними вразливостями."""
+import logging
 import os
 import sqlite3
 
 from flask import Flask, redirect, render_template, request, session
+from werkzeug.security import check_password_hash
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "library-dev-key")  # слабкий ключ за замовчуванням
+app.secret_key = os.environ.get("SECRET_KEY")
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY не задано: передайте ключ через змінну оточення (CONF-1)")
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+audit = logging.getLogger("audit")
 
 DB_PATH = os.environ.get("DB_PATH", "library.sqlite3")
 
@@ -42,11 +49,13 @@ def login():
     if request.method == "POST":
         card = request.form.get("card", "")
         password = request.form.get("password", "")
-        row = get_db().execute("SELECT id, password FROM readers WHERE card_no = ?", (card,)).fetchone()
-        # R3: порівняння з паролем у відкритому вигляді
-        if row and row["password"] == password:
+        row = get_db().execute("SELECT id, password_hash FROM readers WHERE card_no = ?", (card,)).fetchone()
+        if row and check_password_hash(row["password_hash"], password):
+            session.clear()
             session["reader_id"] = row["id"]
+            audit.info("login ok card=%s ip=%s", card, request.remote_addr)
             return redirect("/account")
+        audit.warning("login failed card=%s ip=%s", card[:32], request.remote_addr)
         return render_template("login.html", error="Невірний номер квитка або пароль"), 401
     return render_template("login.html")
 

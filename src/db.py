@@ -3,6 +3,8 @@ import os
 import pathlib
 import sqlite3
 
+from werkzeug.security import generate_password_hash
+
 DB_PATH = os.environ.get("DB_PATH", "library.sqlite3")
 
 
@@ -15,7 +17,7 @@ def init_db(path=DB_PATH):
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             card_no TEXT UNIQUE NOT NULL,
             full_name TEXT NOT NULL,
-            password TEXT NOT NULL
+            password_hash TEXT NOT NULL
         );
         CREATE TABLE books (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -30,10 +32,11 @@ def init_db(path=DB_PATH):
         );
         """
     )
-    # Паролі навмисно відкритим текстом (ризик R3)
+    # Демо-паролі зберігаються лише як хеш scrypt із сіллю (STOR-1)
+    demo = [("LB-1001", "Ірина Коваль", "koval2024"), ("LB-1002", "Тарас Мельник", "taras777")]
     conn.executemany(
-        "INSERT INTO readers(card_no, full_name, password) VALUES (?, ?, ?)",
-        [("LB-1001", "Ірина Коваль", "koval2024"), ("LB-1002", "Тарас Мельник", "taras777")],
+        "INSERT INTO readers(card_no, full_name, password_hash) VALUES (?, ?, ?)",
+        [(card, name, generate_password_hash(pw)) for card, name, pw in demo],
     )
     conn.executemany(
         "INSERT INTO books(title, author, shelf) VALUES (?, ?, ?)",
