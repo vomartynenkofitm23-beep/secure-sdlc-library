@@ -8,4 +8,4 @@ RUN mkdir /data
 EXPOSE 5000
 RUN useradd -r -u 10001 app && chown app /data
 USER app
-CMD ["sh", "-c", "python src/db.py && waitress-serve --listen=0.0.0.0:5000 --app-dir=src app:app"]
+CMD ["sh", "-c", "python src/db.py && waitress-serve --listen=0.0.0.0:5000 src.app:app"]
