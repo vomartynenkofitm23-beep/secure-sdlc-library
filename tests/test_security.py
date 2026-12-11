@@ -32,3 +32,17 @@ def test_login_with_hash(client):
     assert r.status_code == 302 and r.headers["Location"].endswith("/account")
     assert "Кобзар" not in client.get("/account").get_data(as_text=True)
     assert "Тигролови" in client.get("/account").get_data(as_text=True)
+
+
+def test_security_headers(client):
+    r = client.get("/")
+    assert "frame-ancestors 'none'" in r.headers["Content-Security-Policy"]
+    assert r.headers["X-Frame-Options"] == "DENY"
+    assert r.headers["X-Content-Type-Options"] == "nosniff"
+    assert r.headers["Server"] == "library"
+
+
+def test_session_cookie_flags(client):
+    r = client.post("/login", data={"card": "LB-1002", "password": "taras777"})
+    cookie = r.headers["Set-Cookie"]
+    assert "HttpOnly" in cookie and "SameSite=Lax" in cookie
