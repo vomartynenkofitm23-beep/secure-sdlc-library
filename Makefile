@@ -1,7 +1,7 @@
 .PHONY: run sast bandit semgrep audit up down zap test
 
 run:
-	python src/db.py && flask --app src/app.py run
+	python src/db.py && waitress-serve --listen=127.0.0.1:5000 --app-dir=src app:app
 
 test:
 	python -m pytest -q tests

@@ -5,6 +5,7 @@
   <h1>Вхід читача</h1>
   {% if error %}<p>{{ error }}</p>{% endif %}
   <form method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Номер квитка <input name="card"></label>
     <label>Пароль <input name="password" type="password"></label>
     <button>Увійти</button>

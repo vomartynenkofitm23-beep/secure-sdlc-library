@@ -26,9 +26,15 @@ def test_passwords_are_hashed(client, tmp_path):
     assert "koval2024" not in stored
 
 
+def login(client, card, password):
+    page = client.get("/login").get_data(as_text=True)
+    token = page.split('name="csrf" value="')[1].split('"')[0]
+    return client.post("/login", data={"card": card, "password": password, "csrf": token})
+
+
 def test_login_with_hash(client):
-    assert client.post("/login", data={"card": "LB-1001", "password": "wrong"}).status_code == 401
-    r = client.post("/login", data={"card": "LB-1001", "password": "koval2024"})
+    assert login(client, "LB-1001", "wrong").status_code == 401
+    r = login(client, "LB-1001", "koval2024")
     assert r.status_code == 302 and r.headers["Location"].endswith("/account")
     assert "Кобзар" not in client.get("/account").get_data(as_text=True)
     assert "Тигролови" in client.get("/account").get_data(as_text=True)
@@ -43,6 +49,16 @@ def test_security_headers(client):
 
 
 def test_session_cookie_flags(client):
-    r = client.post("/login", data={"card": "LB-1002", "password": "taras777"})
+    r = login(client, "LB-1002", "taras777")
     cookie = r.headers["Set-Cookie"]
     assert "HttpOnly" in cookie and "SameSite=Lax" in cookie
+
+
+def test_login_requires_csrf(client):
+    r = client.post("/login", data={"card": "LB-1001", "password": "koval2024"})
+    assert r.status_code == 400
+
+
+def test_login_rate_limit(client):
+    codes = [login(client, "LB-1001", f"bad{i}").status_code for i in range(6)]
+    assert codes[:5] == [401] * 5 and codes[5] == 429

@@ -1,7 +1,11 @@
 """Бібліотечний каталог - навчальний застосунок з навмисними вразливостями."""
+import hmac
 import logging
 import os
+import secrets
 import sqlite3
+import time
+from collections import defaultdict, deque
 
 from flask import Flask, redirect, render_template, request, session
 from werkzeug.security import check_password_hash
@@ -41,6 +45,23 @@ def get_db():
     return conn
 
 
+MAX_FAILS, WINDOW_SEC = 5, 600
+failed_logins = defaultdict(deque)  # shortcut: лічильник у пам'яті процесу, для кількох процесів - Redis
+
+
+def too_many_fails(ip):
+    q = failed_logins[ip]
+    while q and time.monotonic() - q[0] > WINDOW_SEC:
+        q.popleft()
+    return len(q) >= MAX_FAILS
+
+
+def csrf_token():
+    if "csrf" not in session:
+        session["csrf"] = secrets.token_urlsafe(32)
+    return session["csrf"]
+
+
 @app.after_request
 def set_security_headers(resp):
     resp.headers.update(SECURITY_HEADERS)
@@ -73,6 +94,13 @@ def feedback():
 @app.route("/login", methods=["GET", "POST"])
 def login():
     if request.method == "POST":
+        ip = request.remote_addr
+        if too_many_fails(ip):
+            audit.warning("login blocked ip=%s", ip)
+            return render_template("login.html", error="Забагато спроб, спробуйте пізніше", csrf=csrf_token()), 429
+        expected = session.get("csrf")
+        if not expected or not hmac.compare_digest(request.form.get("csrf", ""), expected):
+            return render_template("login.html", error="Сесія застаріла, оновіть сторінку", csrf=csrf_token()), 400
         card = request.form.get("card", "")
         password = request.form.get("password", "")
         row = get_db().execute("SELECT id, password_hash FROM readers WHERE card_no = ?", (card,)).fetchone()
@@ -81,9 +109,10 @@ def login():
             session["reader_id"] = row["id"]
             audit.info("login ok card=%s ip=%s", card, request.remote_addr)
             return redirect("/account")
-        audit.warning("login failed card=%s ip=%s", card[:32], request.remote_addr)
-        return render_template("login.html", error="Невірний номер квитка або пароль"), 401
-    return render_template("login.html")
+        failed_logins[ip].append(time.monotonic())
+        audit.warning("login failed card=%s ip=%s", card[:32], ip)
+        return render_template("login.html", error="Невірний номер квитка або пароль", csrf=csrf_token()), 401
+    return render_template("login.html", csrf=csrf_token())
 
 
 @app.route("/account")
