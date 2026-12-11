@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="uk">
+<head><meta charset="utf-8"><title>Пошук книг</title></head>
+<body>
+  <h1>Пошук книг</h1>
+  <form><input name="q" value="{{ q }}"><button>Знайти</button></form>
+  <table>
+    <tr><th>Назва</th><th>Автор</th><th>Полиця</th></tr>
+    {% for r in rows %}<tr><td>{{ r["title"] }}</td><td>{{ r["author"] }}</td><td>{{ r["shelf"] }}</td></tr>{% endfor %}
+  </table>
+  <a href="/">На головну</a>
+</body>
+</html>

@@ -1,0 +1,8 @@
+Risk ID,Threat,Location,Likelihood,Impact,Severity,Requirement,Owner,Status,Notes
+R1,SQL injection,/books (q),High,High,Critical,INP-1,Dev,Open,рядок SQL збирається конкатенацією
+R2,Reflected XSS,/feedback (text),High,Medium,High,OUT-1 CONF-2,Dev,Open,f-рядок повертає введення як HTML
+R3,Plaintext passwords,readers.password,Medium,High,High,STOR-1,Dev,Open,порівняння паролів у відкритому вигляді
+R4,Weak secret key,app.secret_key,Medium,High,High,CONF-1,DevOps,Open,значення за замовчуванням у коді
+R5,Debug mode and missing headers,app.run / відповіді,Medium,Medium,Medium,CONF-2,DevOps,Open,debug=True і без CSP
+R6,Brute force on login,/login,Medium,Medium,Medium,AUTH-2,Dev,Open,немає обмеження спроб
+R7,Vulnerable dependencies,requirements.txt,Low,Medium,Low,CI-1,DevOps,Open,перевіряє pip-audit

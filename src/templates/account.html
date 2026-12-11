@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="uk">
+<head><meta charset="utf-8"><title>Кабінет читача</title></head>
+<body>
+  <h1>{{ reader["full_name"] }} ({{ reader["card_no"] }})</h1>
+  <h2>Книги на руках</h2>
+  <ul>{% for l in loans %}<li>{{ l["title"] }} - повернути до {{ l["due"] }}</li>{% endfor %}</ul>
+  <a href="/">На головну</a>
+</body>
+</html>
