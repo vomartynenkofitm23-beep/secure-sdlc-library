@@ -24,9 +24,10 @@ def index():
 @app.route("/books")
 def books():
     q = request.args.get("q", "")
-    # R1: рядок запиту збирається з введення користувача
-    sql = "SELECT id, title, author, shelf FROM books WHERE title LIKE '%" + q + "%' OR author LIKE '%" + q + "%'"
-    rows = get_db().execute(sql).fetchall()
+    pattern = f"%{q}%"
+    rows = get_db().execute(
+        "SELECT id, title, author, shelf FROM books WHERE title LIKE ? OR author LIKE ?", (pattern, pattern)
+    ).fetchall()
     return render_template("books.html", q=q, rows=rows)
 
 
